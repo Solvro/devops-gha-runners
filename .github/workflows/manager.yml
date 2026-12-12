@@ -47,7 +47,7 @@ jobs:
       - name: Upload artifact
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         env:
-          AWS_CREDS: ${{ secrets.MINIBOMBA_S3_ARTIFACTS_AWS_CONFIG }}
+          AWS_CREDS: ${{ secrets.S3_ARTIFACTS_CONFIG }}
         run: |
           mkdir -p ~/.aws
           echo "$AWS_CREDS" > ~/.aws/credentials
