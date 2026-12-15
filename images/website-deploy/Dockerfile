@@ -1,4 +1,4 @@
-ARG IMAGE_NAME
+ARG IMAGE_NAME=ghcr.io/solvro/devops-gha-runners
 FROM $IMAGE_NAME:node
 
 RUN \
