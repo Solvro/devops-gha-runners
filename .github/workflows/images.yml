@@ -5,6 +5,7 @@ on:
     paths:
       - "images/**"
       - ".github/workflows/images.yml"
+      - "ci_utils.sh"
     branches-ignore: ["gh-readonly-queue/**"]
   pull_request:
   merge_group:
@@ -73,7 +74,7 @@ jobs:
         env:
           RUNNER_VERSION: ${{ needs.fetch_latest_gha.outputs.version }}
           IMAGE_NAME: "ghcr.io/solvro/devops-gha-runners"
-          REBUILD_ALL: ${{ github.event_name != 'push' || contains(join(github.event.commits.*.message), '[rebuild images]') }}
+          REBUILD_ALL: ${{ github.event_name != 'push' || github.event.forced || contains(join(github.event.commits.*.message), '[rebuild images]') }}
           LAST_COMMIT: ${{ github.event.before }}
           SHOULD_PUBLISH: ${{ contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name) && github.ref == 'refs/heads/main' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -85,6 +86,12 @@ jobs:
           # compute the build order for images
           generate_build_order
           echo "Image build order:" "${BUILD_ORDER[@]}"
+
+          if [ "${#BUILD_ORDER[@]}" -eq 0 ]
+          then
+            echo "No images to build"
+            return 0
+          fi
 
           # then build all images
           for IMAGE in "${BUILD_ORDER[@]}"
@@ -99,7 +106,7 @@ jobs:
           then
             echo "::group::Publishing images"
             echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$USER" --password-stdin
-            for IMAGE in "${BUILD_ORDER[@]}}"
+            for IMAGE in "${BUILD_ORDER[@]}"
             do
               docker image push "$IMAGE_NAME:$IMAGE"
               docker image push "$IMAGE_NAME:$IMAGE-$RUNNER_VERSION"
