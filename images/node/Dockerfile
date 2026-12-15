@@ -1,4 +1,5 @@
-FROM ghcr.io/solvro/devops-gha-runners:base
+ARG IMAGE_NAME
+FROM $IMAGE_NAME:base
 
 # install packages separately from runner so that we can unmount the apt cache for the runner step
 # just in case someone decides to run malware in the runner install step that could poison the cache

@@ -98,7 +98,7 @@ jobs:
           do
             # builden machen
             echo "::group::Building $IMAGE"
-            docker build -t "$IMAGE_NAME:$IMAGE" -t "$IMAGE_NAME:$IMAGE-$RUNNER_VERSION" --build-arg RUNNER_VERSION "images/$IMAGE"
+            docker build -t "$IMAGE_NAME:$IMAGE" -t "$IMAGE_NAME:$IMAGE-$RUNNER_VERSION" --build-arg RUNNER_VERSION --build-arg IMAGE_NAME "images/$IMAGE"
             echo "::endgroup::"
           done
 

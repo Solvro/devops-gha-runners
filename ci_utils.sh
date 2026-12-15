@@ -17,14 +17,14 @@ function get_base_image() {
     return 0
   fi
 
-  if ! BASE_IMAGE="`grep "FROM $IMAGE_NAME" images/$1/Dockerfile`"
+  if ! BASE_IMAGE="`grep -F 'FROM $IMAGE_NAME' images/$1/Dockerfile`"
   then
     IMAGE_DEPENDENCIES[$1]="N"
     return 1
   fi
   # extract the tag:
-  # FROM ghcr.io/solvro/devops-gha-runners:some-image # some comment
-  #                                       ^----------^
+  # FROM $IMAGE_NAME:some-image # some comment
+  #                 ^----------^
   BASE_IMAGE="${BASE_IMAGE#*:}"
   BASE_IMAGE="${BASE_IMAGE% *}"
   IMAGE_DEPENDENCIES[$1]="Y$BASE_IMAGE"
