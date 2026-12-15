@@ -42,6 +42,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Get timestamps
         id: timestamps
@@ -67,56 +69,21 @@ jobs:
           node ../cache-dance.js --cache-dir cache-mounts --cache-map "`cat ../cache-map.json`"
           cd ..
 
-      - name: Build images
+      - name: Build & publish images
         env:
           RUNNER_VERSION: ${{ needs.fetch_latest_gha.outputs.version }}
+          IMAGE_NAME: "ghcr.io/solvro/devops-gha-runners"
+          REBUILD_ALL: ${{ github.event_name != 'push' || contains(join(github.event.commits.*.message), '[rebuild images]') }}
+          LAST_COMMIT: ${{ github.event.before }}
+          SHOULD_PUBLISH: ${{ contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name) && github.ref == 'refs/heads/main' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          USER: ${{ github.actor }}
         run: |
-          IMAGE_NAME="ghcr.io/solvro/devops-gha-runners"
+          # import utils
+          source ./ci_utils.sh
 
           # compute the build order for images
-          BUILD_ORDER=()
-
-          function queue_image() {
-            local TO_ADD BASE_IMAGE IMAGE
-            TO_ADD=$1
-            # check if we're already in the build queue
-            for IMAGE in "${BUILD_ORDER[@]}"
-            do
-              if [[ "$IMAGE" == "$TO_ADD" ]]
-              then
-                return
-              fi
-            done
-
-            # check if we depend on another image
-            if BASE_IMAGE="`grep "FROM $IMAGE_NAME" images/$TO_ADD/Dockerfile`"
-            then
-              # extract the tag:
-              # FROM ghcr.io/solvro/devops-gha-runners:some-image # some comment
-              #                                       ^----------^
-              BASE_IMAGE="${BASE_IMAGE#*:}"
-              BASE_IMAGE="${BASE_IMAGE% *}"
-              # make sure it is added before us
-              queue_image "$BASE_IMAGE"
-            fi
-
-            # add ourselves to the queue
-            BUILD_ORDER+=("$TO_ADD")
-          }
-
-          ## go over each image and try to add it
-          ## queue_image will add all dependencies of that image
-          ## but it will also skip adding an image that already exists in the queue
-          for IMAGE in images/*
-          do
-            IMAGE=${IMAGE##*/}
-            # make sure the "image" is actually an image
-            if [[ ! -d "images/$IMAGE" || ! -f "images/$IMAGE/Dockerfile" ]]
-            then
-              continue
-            fi
-            queue_image "$IMAGE"
-          done
+          generate_build_order
           echo "Image build order:" "${BUILD_ORDER[@]}"
 
           # then build all images
@@ -128,14 +95,17 @@ jobs:
             echo "::endgroup::"
           done
 
-      - name: Publish images
-        if: contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name) && github.ref == 'refs/heads/main'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          USER: ${{ github.actor }}
-        run: |
-          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$USER" --password-stdin
-          docker image push --all-tags ghcr.io/solvro/devops-gha-runners
+          if [[ "$SHOULD_PUBLISH" == "true" ]]
+          then
+            echo "::group::Publishing images"
+            echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$USER" --password-stdin
+            for IMAGE in "${BUILD_ORDER[@]}}"
+            do
+              docker image push "$IMAGE_NAME:$IMAGE"
+              docker image push "$IMAGE_NAME:$IMAGE-$RUNNER_VERSION"
+            done
+            echo "::endgroup::"
+          fi
 
       - name: Extract docker cache
         run: |
