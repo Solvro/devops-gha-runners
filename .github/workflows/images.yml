@@ -90,7 +90,7 @@ jobs:
           if [ "${#BUILD_ORDER[@]}" -eq 0 ]
           then
             echo "No images to build"
-            return 0
+            exit 0
           fi
 
           # then build all images
