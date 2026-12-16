@@ -16,6 +16,9 @@ jobs:
     name: "Package for Arch Linux"
     runs-on: arch-pkgbuild
     steps:
+      - name: Sync repos
+        run: pacman -Syu --noconfirm
+
       - name: Set up repository credentials
         env:
           S3_CREDS: ${{ secrets.S3_ARCHREPO_CREDS }}
