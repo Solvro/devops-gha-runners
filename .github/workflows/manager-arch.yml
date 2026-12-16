@@ -46,12 +46,12 @@ jobs:
         run: |
           # download the current repository files
           mkdir repo
-          aws s3 sync s3://archrepo repo --exclude '*' --include 'repo.*'
+          aws s3 sync s3://archrepo repo --exclude '*' --include 'solvro.*'
 
           # add new package to repo
           PKGNAME=`echo devops-runner-manager-*.pkg.tar.zst`
           cp $PKGNAME $PKGNAME.sig repo
-          repo-add -psvk "$GPG_KEY_ID" repo/repo.db.tar.zst "repo/$PKGNAME"
+          repo-add -psvk "$GPG_KEY_ID" repo/solvro.db.tar.zst "repo/$PKGNAME"
 
           # upload new files to repo
           aws s3 sync repo s3://archrepo --exclude '*.old.*' --exclude '*.old'
