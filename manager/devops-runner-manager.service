@@ -4,7 +4,7 @@ After=network-online.target nss-lookup.target
 
 [Service]
 Type=exec
-ExecStart=/usr/local/bin/devops-runner-manager
+ExecStart=/usr/bin/devops-runner-manager
 Environment=GHA_CONFIG_FILE=/etc/devops-runner-manager.toml
 
 [Install]
