@@ -46,7 +46,7 @@ jobs:
           aws s3 sync s3://archrepo repo --exclude '*' --include 'repo.*'
 
           # add new package to repo
-          PKGNAME=devops-runner-manager-*.pkg.tar.zst
+          PKGNAME=`echo devops-runner-manager-*.pkg.tar.zst`
           cp $PKGNAME $PKGNAME.sig repo
           repo-add -psvk "$GPG_KEY_ID" repo/repo.db.tar.zst "repo/$PKGNAME"
 
