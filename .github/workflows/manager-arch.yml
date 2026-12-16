@@ -1,0 +1,57 @@
+name: Runner manager packaging
+
+on:
+  push:
+    paths:
+      - "manager/**"
+      - ".github/workflows/manager-arch.yml"
+    branches:
+      - "main"
+
+permissions:
+  contents: read
+
+jobs:
+  package-arch:
+    name: "Package for Arch Linux"
+    runs-on: arch-pkgbuild
+    steps:
+      - name: Set up repository credentials
+        env:
+          S3_CREDS: ${{ secrets.S3_ARCHREPO_CREDS }}
+          GPG_KEY: ${{ secrets.GPG_SIGNING_KEY }}
+        run: |
+          mkdir -p ~/.aws
+          echo "$S3_CREDS" > ~/.aws/credentials
+          echo "$GPG_KEY" | gpg --import
+
+      - name: Fetch PKGBUILD
+        env:
+          GIT_SHA: ${{ github.sha }}
+        run: |
+          curl --fail -Lo PKGBUILD "https://raw.githubusercontent.com/Solvro/devops-gha-runners/$GIT_SHA/manager/PKGBUILD"
+
+      - name: Build package
+        env:
+          GHAM_GIT_COMMIT: ${{ github.sha }}
+          GPG_KEY_ID: ${{ vars.GPG_KEY_ID }}
+        run: makepkg -s --noconfirm --sign --key "$GPG_KEY_ID"
+
+      - name: Upload new package to repo
+        env:
+          GPG_KEY_ID: ${{ vars.GPG_KEY_ID }}
+        run: |
+          # download the current repository files
+          mkdir repo
+          aws s3 sync s3://archrepo repo --exclude '*' --include 'repo.*'
+
+          # add new package to repo
+          PKGNAME=devops-runner-manager-*.pkg.tar.zst
+          cp $PKGNAME $PKGNAME.sig repo
+          repo-add -psvk "$GPG_KEY_ID" repo/repo.db.tar.zst "repo/$PKGNAME"
+
+          # upload new files to repo
+          aws s3 sync repo s3://archrepo --exclude '*.old.*' --exclude '*.old'
+
+          # remove old package from repo
+          aws s3 rm s3://archrepo --recursive --exclude '*' --include 'devops-runner-manager-*' --exclude "$PKGNAME" --exclude "$PKGNAME.sig"
