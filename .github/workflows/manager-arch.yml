@@ -17,7 +17,7 @@ jobs:
     runs-on: arch-pkgbuild
     steps:
       - name: Sync repos
-        run: pacman -Syu --noconfirm
+        run: sudo pacman -Syu --noconfirm
 
       - name: Set up repository credentials
         env:
