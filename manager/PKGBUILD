@@ -8,7 +8,7 @@ url='https://github.com/Solvro/devops-gha-runners'
 depends=()
 makedepends=('git' 'yq' 'cargo')
 backup=('etc/devops-runner-manager.toml')
-options=('!lto')
+options=('!lto' '!debug')
 
 _ref=""
 if [[ -n "$GHAM_GIT_COMMIT" ]]
