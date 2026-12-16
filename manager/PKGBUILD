@@ -40,9 +40,8 @@ build() {
 
 package() {
   depends+=('podman')
-  echo $pkgdir 
 
-  install -Dm0755 devops-gha-runners/manager/target/release/devops-gha-manager -t "${pkgdir}/usr/bin"
+  install -Dm0755 devops-gha-runners/manager/target/release/devops-runner-manager -t "${pkgdir}/usr/bin"
   install -Dm0644 devops-gha-runners/manager/devops-runner-manager.service -t "${pkgdir}/usr/lib/systemd/system"
   install -Dm0644 devops-gha-runners/manager/config.example.toml "${pkgdir}/etc/devops-runner-manager.toml"
 }
