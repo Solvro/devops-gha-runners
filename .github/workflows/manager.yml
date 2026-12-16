@@ -54,6 +54,6 @@ jobs:
           # yes, thats a hardcoded bucket name
           # no, i do not care - it'll screw up the link if i make it a secret
           ARTIFACT_URI="s3://solvro-artifacts/devops-gha-runners/manager/`date '+%Y%m%d-%H%M%S'`"
-          aws s3 cp target/release/devops-gha-manager "$ARTIFACT_URI"
+          aws s3 cp target/release/devops-runner-manager "$ARTIFACT_URI"
           # generate a presigned link, valid for 7 days
           aws s3 presign --expires-in 604800 "$ARTIFACT_URI"

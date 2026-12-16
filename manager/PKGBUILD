@@ -1,0 +1,48 @@
+pkgname=devops-runner-manager
+pkgdesc="A rust service that manages selfhosted JIT github runners"
+pkgver=0.1.0
+pkgrel=1
+arch=('x86_64')
+license=('AGPL-3.0-only')
+url='https://github.com/Solvro/devops-gha-runners'
+depends=()
+makedepends=('git' 'yq' 'cargo')
+backup=('etc/devops-runner-manager.toml')
+options=('!lto')
+
+_ref=""
+if [[ -n "$GHAM_GIT_COMMIT" ]]
+then
+  _ref="#commit=$GHAM_GIT_COMMIT"
+fi
+
+source=(
+  "git+https://github.com/Solvro/devops-gha-runners.git${_ref}"
+)
+sha512sums=('SKIP')
+
+pkgver() {
+  echo "$(tomlq -r '.package.version' devops-gha-runners/manager/Cargo.toml).$(date -ud $(git -C devops-gha-runners show --no-patch --format=%cI HEAD) '+%Y%m%d.%H%M%S')"
+}
+
+prepare() {
+  export RUSTUP_TOOLCHAIN=stable
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cd devops-gha-runners/manager
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd devops-gha-runners/manager
+  cargo build --frozen --release
+}
+
+package() {
+  depends+=('podman')
+  echo $pkgdir 
+
+  install -Dm0755 devops-gha-runners/manager/target/release/devops-gha-manager -t "${pkgdir}/usr/bin"
+  install -Dm0644 devops-gha-runners/manager/devops-runner-manager.service -t "${pkgdir}/usr/lib/systemd/system"
+  install -Dm0644 devops-gha-runners/manager/config.example.toml "${pkgdir}/etc/devops-runner-manager.toml"
+}
