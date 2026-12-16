@@ -81,7 +81,7 @@ jobs:
           USER: ${{ github.actor }}
         run: |
           # import utils
-          source ./ci_utils.sh
+          source .github/ci_utils.sh
 
           # compute the build order for images
           generate_build_order
