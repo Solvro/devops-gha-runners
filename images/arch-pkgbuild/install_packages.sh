@@ -1,0 +1,8 @@
+#!/bin/bash
+set -xeuo pipefail
+
+# packages
+pacman -Syu --noconfirm base-devel cargo yq aws-cli
+
+# enable multithreaded compilation
+echo 'MAKEFLAGS="-j`nproc`"' >> /etc/makepkg.conf
