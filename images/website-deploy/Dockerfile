@@ -1,5 +1,6 @@
 ARG IMAGE_NAME=ghcr.io/solvro/devops-gha-runners
-FROM $IMAGE_NAME:node
+ARG RUNNER_VERSION
+FROM $IMAGE_NAME:node-$RUNNER_VERSION
 
 RUN \
   --mount=type=bind,dst=/ctx \

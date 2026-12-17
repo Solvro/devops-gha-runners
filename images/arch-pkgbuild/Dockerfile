@@ -1,5 +1,6 @@
 ARG IMAGE_NAME=ghcr.io/solvro/devops-gha-runners
-FROM $IMAGE_NAME:base-arch
+ARG RUNNER_VERSION
+FROM $IMAGE_NAME:base-arch-$RUNNER_VERSION
 
 RUN \
   --mount=type=bind,dst=/ctx \

@@ -1,5 +1,6 @@
 ARG IMAGE_NAME=ghcr.io/solvro/devops-gha-runners
-FROM $IMAGE_NAME:base-debian
+ARG RUNNER_VERSION
+FROM $IMAGE_NAME:base-debian-$RUNNER_VERSION
 
 # install packages separately from runner so that we can unmount the apt cache for the runner step
 # just in case someone decides to run malware in the runner install step that could poison the cache

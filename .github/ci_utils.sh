@@ -23,13 +23,24 @@ function get_base_image() {
     return 1
   fi
   # extract the tag:
-  # FROM $IMAGE_NAME:some-image # some comment
-  #                 ^----------^
+  # FROM $IMAGE_NAME:some-image-$RUNNER_VERSION # some comment
+  #                 ^----------^^
   BASE_IMAGE="${BASE_IMAGE#*:}"
-  BASE_IMAGE="${BASE_IMAGE% *}"
+  BASE_IMAGE="${BASE_IMAGE%-\$*}"
   IMAGE_DEPENDENCIES[$1]="Y$BASE_IMAGE"
   echo "$BASE_IMAGE"
   return 0
+}
+
+function fetch_tag_list() {
+  local REPO_NAME TOKEN
+  if [[ -f "tags.json" ]]
+  then
+    return
+  fi
+  REPO_NAME="${IMAGE_NAME#ghcr.io/}"
+  TOKEN=`curl --fail "https://ghcr.io/token?service=ghcr.io&scope=repository:${REPO_NAME}:pull" | jq '.token'`
+  curl --fail -o tags.json -H "Authorization: Bearer $TOKEN" "https://ghcr.io/v2/${REPO_NAME}/tags/list"
 }
 
 function should_build() {
@@ -65,9 +76,17 @@ function should_build() {
     IMAGE_NEEDS_REBUILD[$1]=Y
     return 0
   fi
-  # nope, not modified
-  IMAGE_NEEDS_REBUILD[$1]=N
-  return 1
+  # check if the image exists in repo
+  fetch_tag_list
+  if [[ "`jq --arg image "$1-$RUNNER_VERSION" '.tags | any(. == $image)' tags.json`" == "true" ]]
+  then
+    # yup, can skip
+    IMAGE_NEEDS_REBUILD[$1]=N
+    return 1
+  fi
+  # no image, need to build
+  IMAGE_NEEDS_REBUILD[$1]=Y
+  return 0
 }
 
 function queue_image() {
