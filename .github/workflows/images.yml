@@ -12,6 +12,11 @@ on:
   schedule:
     - cron: "0 0 * * *"
   workflow_dispatch:
+    inputs:
+      images_to_rebuild:
+        description: A comma-separated list (NO SPACES) of images to rebuild. Empty = rebuild all
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -76,7 +81,8 @@ jobs:
         env:
           RUNNER_VERSION: ${{ needs.fetch_latest_gha.outputs.version }}
           IMAGE_NAME: "ghcr.io/solvro/devops-gha-runners"
-          REBUILD_ALL: ${{ (github.event_name != 'push' && github.event_name != 'schedule') || (github.event_name == 'push' && (github.event.forced || github.ref != 'refs/heads/main' || contains(join(github.event.commits.*.message), '[rebuild images]'))) }}
+          REBUILD_ALL: ${{ (github.event_name != 'push' && github.event_name != 'schedule' && github.event_name != 'workflow_dispatch') || (github.event_name == 'workflow_dispatch' && (inputs.images_to_rebuild || '') == '' ) || (github.event_name == 'push' && (github.event.forced || github.ref != 'refs/heads/main' || contains(join(github.event.commits.*.message), '[rebuild images]'))) }}
+          REBUILD_IMAGES: ${{ inputs.images_to_rebuild || '' }}
           LAST_COMMIT: ${{ github.event.before }}
           SHOULD_PUBLISH: ${{ contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name) && github.ref == 'refs/heads/main' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

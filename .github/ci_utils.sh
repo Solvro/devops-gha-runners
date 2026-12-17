@@ -62,6 +62,13 @@ function should_build() {
     fi
   fi
 
+  # check if it's on the list of images to rebuild
+  if [[ ",${REBUILD_IMAGES}," == *",$1,"* ]]
+  then
+    IMAGE_NEEDS_REBUILD[$1]=Y
+    return 0
+  fi
+
   # if dependency image needs rebuild, this one does too
   if BASE_IMAGE="`get_base_image "$1"`" && should_build "`get_base_image "$1"`"
   then
