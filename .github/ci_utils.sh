@@ -6,7 +6,7 @@ declare -A IMAGE_NEEDS_REBUILD
 function get_base_image() {
   local BASE_IMAGE
   # check for cached result
-  if [[ -n "${IMAGE_DEPENDENCIES[$1]}" ]]
+  if [[ -v "IMAGE_DEPENDENCIES[$1]" ]]
   then
     if [[ "${IMAGE_DEPENDENCIES[$1]}" =~ ^N ]]
     then
@@ -39,8 +39,9 @@ function fetch_tag_list() {
     return
   fi
   REPO_NAME="${IMAGE_NAME#ghcr.io/}"
-  TOKEN=`curl --fail "https://ghcr.io/token?service=ghcr.io&scope=repository:${REPO_NAME}:pull" | jq '.token'`
-  curl --fail -o tags.json -H "Authorization: Bearer $TOKEN" "https://ghcr.io/v2/${REPO_NAME}/tags/list"
+  curl --fail-with-body -o ghcr-token.json "https://ghcr.io/token?service=ghcr.io&scope=repository:${REPO_NAME}:pull" || ( cat ghcr-token.json && exit 1 )
+  TOKEN=`jq -r '.token' ghcr-token.json`
+  curl --fail-with-body -o tags.json -H "Authorization: Bearer $TOKEN" "https://ghcr.io/v2/${REPO_NAME}/tags/list" || ( cat tags.json && exit 1 )
 }
 
 function should_build() {
@@ -51,7 +52,7 @@ function should_build() {
   fi
 
   # check cache
-  if [[ -n "${IMAGE_NEEDS_REBUILD[$1]}" ]]
+  if [[ -v "IMAGE_NEEDS_REBUILD[$1]" ]]
   then
     if [[ "${IMAGE_NEEDS_REBUILD[$1]}" == "Y" ]]
     then
@@ -77,7 +78,7 @@ function should_build() {
     return 0
   fi
   # check if the image exists in repo
-  fetch_tag_list
+  fetch_tag_list || exit 1
   if [[ "`jq --arg image "$1-$RUNNER_VERSION" '.tags | any(. == $image)' tags.json`" == "true" ]]
   then
     # yup, can skip

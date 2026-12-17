@@ -5,7 +5,7 @@ on:
     paths:
       - "images/**"
       - ".github/workflows/images.yml"
-      - "ci_utils.sh"
+      - ".github/ci_utils.sh"
     branches-ignore: ["gh-readonly-queue/**"]
   pull_request:
   merge_group:
@@ -76,12 +76,13 @@ jobs:
         env:
           RUNNER_VERSION: ${{ needs.fetch_latest_gha.outputs.version }}
           IMAGE_NAME: "ghcr.io/solvro/devops-gha-runners"
-          REBUILD_ALL: ${{ github.event_name != 'push' || github.event.forced || contains(join(github.event.commits.*.message), '[rebuild images]') }}
+          REBUILD_ALL: ${{ (github.event_name != 'push' && github.event_name != 'schedule') || (github.event_name == 'push' && (github.event.forced || github.ref != 'refs/heads/main' || contains(join(github.event.commits.*.message), '[rebuild images]'))) }}
           LAST_COMMIT: ${{ github.event.before }}
           SHOULD_PUBLISH: ${{ contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name) && github.ref == 'refs/heads/main' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USER: ${{ github.actor }}
         run: |
+          set -euo pipefail
           # import utils
           source .github/ci_utils.sh
 
