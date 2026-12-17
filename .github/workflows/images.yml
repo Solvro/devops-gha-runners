@@ -83,7 +83,7 @@ jobs:
           IMAGE_NAME: "ghcr.io/solvro/devops-gha-runners"
           REBUILD_ALL: ${{ (github.event_name != 'push' && github.event_name != 'schedule' && github.event_name != 'workflow_dispatch') || (github.event_name == 'workflow_dispatch' && (inputs.images_to_rebuild || '') == '' ) || (github.event_name == 'push' && (github.event.forced || github.ref != 'refs/heads/main' || contains(join(github.event.commits.*.message), '[rebuild images]'))) }}
           REBUILD_IMAGES: ${{ inputs.images_to_rebuild || '' }}
-          LAST_COMMIT: ${{ github.event.before }}
+          LAST_COMMIT: ${{ github.event.before || github.sha }}
           SHOULD_PUBLISH: ${{ contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name) && github.ref == 'refs/heads/main' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USER: ${{ github.actor }}
