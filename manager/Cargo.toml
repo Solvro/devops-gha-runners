@@ -6,7 +6,7 @@ edition = "2024"
 [dependencies]
 async-signal = "0.2.14"
 chrono = "0.4.45"
-cloneable_errors = "2.3.0"
+cloneable_errors = "3.0.0"
 futures-lite = "2.6.1"
 getrandom = "0.4.3"
 jsonwebtoken = "10.4.0"
