@@ -2,7 +2,12 @@
 set -xeuo pipefail
 
 # fetch release
-curl --fail -o /tmp/release.json "https://api.github.com/repos/actions/runner/releases/tags/$RUNNER_VERSION"
+CURL_EXTRA=()
+if [[ -f "/run/secrets/github-token" ]]
+then
+  CURL_EXTRA+=("-H" "Authorization: Bearer `cat /run/secrets/github-token`")
+fi
+curl --fail -o /tmp/release.json "${CURL_EXTRA[@]}" "https://api.github.com/repos/actions/runner/releases/tags/$RUNNER_VERSION"
 jq '.assets | map(select(.name | startswith("actions-runner-linux-x64-")))[0] | {hash: .digest | ltrimstr("sha256:"), url: .browser_download_url}' /tmp/release.json > /tmp/asset.json
 RUNNER_HASH="`jq -r '.hash' /tmp/asset.json`"
 RUNNER_URL="`jq -r '.url' /tmp/asset.json`"

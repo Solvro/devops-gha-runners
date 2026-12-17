@@ -23,8 +23,10 @@ jobs:
     steps:
       - name: Fetch release
         id: fetch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          curl --fail -o release.json https://api.github.com/repos/actions/runner/releases/latest
+          curl --fail -o release.json -H "Authentication: Bearer $GITHUB_TOKEN" https://api.github.com/repos/actions/runner/releases/latest
           jq -r '"version=" + .tag_name' release.json >> "$GITHUB_OUTPUT"
           jq -r '"is_recent=" + (now - (.updated_at | fromdateiso8601) < 24*60*60 | tostring)' release.json >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
@@ -98,7 +100,13 @@ jobs:
           do
             # builden machen
             echo "::group::Building $IMAGE"
-            docker build -t "$IMAGE_NAME:$IMAGE" -t "$IMAGE_NAME:$IMAGE-$RUNNER_VERSION" --build-arg RUNNER_VERSION --build-arg IMAGE_NAME "images/$IMAGE"
+            docker build \
+              -t "$IMAGE_NAME:$IMAGE" \
+              -t "$IMAGE_NAME:$IMAGE-$RUNNER_VERSION" \
+              --build-arg RUNNER_VERSION \
+              --build-arg IMAGE_NAME \
+              --secret type=env,id=github-token,env=GITHUB_TOKEN \
+              "images/$IMAGE"
             echo "::endgroup::"
           done
 

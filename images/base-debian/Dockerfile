@@ -12,6 +12,7 @@ RUN \
 RUN \
   --mount=type=bind,dst=/ctx \
   --mount=type=tmpfs,dst=/tmp \
+  --mount=type=secret,id=github-token \
   /ctx/install_runner.sh
 
 WORKDIR /runner
