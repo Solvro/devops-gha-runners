@@ -3,7 +3,6 @@ use std::{
     process::Stdio,
 };
 
-use chrono::Utc;
 use cloneable_errors::{ErrorContext, ResContext, bail};
 use tokio::{
     fs::File,
@@ -105,7 +104,9 @@ pub async fn create_runner(
     jit_token: &str,
 ) -> Result<Runner, ErrorContext> {
     // prepare the logging directories
-    let time = Utc::now().format("%Y%m%d-%H%M%S");
+    let time = jiff::ZonedDateTime::now()
+        .with_time_zone(jiff::tz::TimeZone::UTC)
+        .strftime("%Y%m%d-%H%M%S");
     let container_logfile = program.log_dir.join(format!("{time}-{runner_name}.log"));
     let container_logdir = program.log_dir.join(format!("{time}-{runner_name}"));
     tokio::fs::create_dir_all(&container_logdir)
