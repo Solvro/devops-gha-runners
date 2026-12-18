@@ -5,10 +5,10 @@ edition = "2024"
 
 [dependencies]
 async-signal = "0.2.14"
-chrono = "0.4.45"
 cloneable_errors = "3.0.0"
 futures-lite = "2.6.1"
 getrandom = "0.4.3"
+jiff = { version = "1.1.1", default-features = false, features = ["std"] }
 jsonwebtoken = "10.4.0"
 libc = "0.2.190"
 octocrab = "0.55.5"
