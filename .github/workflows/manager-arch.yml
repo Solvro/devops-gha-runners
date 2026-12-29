@@ -23,10 +23,13 @@ jobs:
         env:
           S3_CREDS: ${{ secrets.S3_ARCHREPO_CREDS }}
           GPG_KEY: ${{ secrets.GPG_SIGNING_KEY }}
+          GPG_KEY_ID: ${{ vars.GPG_KEY_ID }}
         run: |
           mkdir -p ~/.aws
           echo "$S3_CREDS" > ~/.aws/credentials
           echo "$GPG_KEY" | gpg --import
+          echo "GPGKEY=\"$GPG_KEY_ID\"" >> /etc/makepkg.conf.d/packager.conf
+          echo "PACKAGER=\"Solvro CI <admin@solvro.pl>\"" >> /etc/makepkg.conf.d/packager.conf
 
       - name: Fetch PKGBUILD
         env:
