@@ -28,8 +28,8 @@ jobs:
           mkdir -p ~/.aws
           echo "$S3_CREDS" > ~/.aws/credentials
           echo "$GPG_KEY" | gpg --import
-          echo "GPGKEY=\"$GPG_KEY_ID\"" >> /etc/makepkg.conf.d/packager.conf
-          echo "PACKAGER=\"Solvro CI <admin@solvro.pl>\"" >> /etc/makepkg.conf.d/packager.conf
+          echo "GPGKEY=\"$GPG_KEY_ID\"" | sudo tee /etc/makepkg.conf.d/packager.conf
+          echo "PACKAGER=\"Solvro CI <admin@solvro.pl>\"" | sudo tee -a /etc/makepkg.conf.d/packager.conf
 
       - name: Fetch PKGBUILD
         env:
