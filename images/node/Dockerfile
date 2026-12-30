@@ -13,7 +13,7 @@ RUN \
 RUN \
   --mount=type=bind,dst=/ctx \
   --mount=type=tmpfs,dst=/tmp \
-  --mount=type=secret,id=github-token \
+  --mount=type=secret,uid=1000,gid=1000,id=github-token \
   /ctx/install_nvm.sh
 RUN \
   --mount=type=bind,dst=/ctx \
