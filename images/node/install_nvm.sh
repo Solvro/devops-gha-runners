@@ -2,7 +2,12 @@
 set -xeuo pipefail
 
 # get latest nvm release
-curl --fail -o /tmp/release.json "https://api.github.com/repos/nvm-sh/nvm/releases/latest"
+CURL_EXTRA=()
+if [[ -f "/run/secrets/github-token" ]]
+then
+  CURL_EXTRA+=("-H" "Authorization: Bearer `cat /run/secrets/github-token`")
+fi
+curl --fail -o /tmp/release.json "${CURL_EXTRA[@]}" "https://api.github.com/repos/nvm-sh/nvm/releases/latest"
 LATEST_NVM_VERSION="`jq -r '.tag_name' /tmp/release.json`"
 
 # download the install script
