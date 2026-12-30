@@ -43,6 +43,7 @@ jobs:
           GPG_KEY_ID: ${{ vars.GPG_KEY_ID }}
           SCCACHE_S3_ACCESS_KEY_ID: ${{ secrets.SCCACHE_S3_ACCESS_KEY_ID }}
           SCCACHE_S3_SECRET_ACCESS_KEY: ${{ secrets.SCCACHE_S3_SECRET_ACCESS_KEY }}
+          SCCACHE_CACHE_PROC_MACROS: "1"
         run: |
           makepkg -s --noconfirm --sign --key "$GPG_KEY_ID"
           if command -v sccache >/dev/null; then
