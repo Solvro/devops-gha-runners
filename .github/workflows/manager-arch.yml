@@ -41,8 +41,13 @@ jobs:
         env:
           GHAM_GIT_COMMIT: ${{ github.sha }}
           GPG_KEY_ID: ${{ vars.GPG_KEY_ID }}
-        run: makepkg -s --noconfirm --sign --key "$GPG_KEY_ID"
-
+          SCCACHE_S3_ACCESS_KEY_ID: ${{ secrets.SCCACHE_S3_ACCESS_KEY_ID }}
+          SCCACHE_S3_SECRET_ACCESS_KEY: ${{ secrets.SCCACHE_S3_SECRET_ACCESS_KEY }}
+        run: |
+          makepkg -s --noconfirm --sign --key "$GPG_KEY_ID"
+          if command -v sccache >/dev/null; then
+            sccache --show-stats
+          fi
       - name: Upload new package to repo
         env:
           GPG_KEY_ID: ${{ vars.GPG_KEY_ID }}
